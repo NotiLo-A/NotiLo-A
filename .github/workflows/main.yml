@@ -27,7 +27,7 @@ jobs:
           python3 - <<'EOF'
           import glob, re, xml.etree.ElementTree as ET
 
-          pad_x, pad_top, pad_bottom, radius = 16, 14, 16, 12
+          pad_x, pad_top, pad_bottom, radius = 16, 20, 16, 12
 
           for path in sorted(glob.glob("dist/*.svg")):
               with open(path, "r", encoding="utf-8") as f:
@@ -76,11 +76,16 @@ jobs:
               if n_bg != 1:
                   raise RuntimeError(f"Unexpected background rect count ({n_bg}) in {path}")
 
-              svg = re.sub(
-                  r'<text\b([^>]*)>',
-                  r'<text\1 font-weight="700" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif">',
-                  svg,
-              )
+              def repl_text(m):
+                  attrs = m.group(1)
+                  attrs = re.sub(r'font-size="[^"]+"', 'font-size="14"', attrs)
+                  attrs = re.sub(r'y="10"', 'y="8"', attrs)
+                  return (
+                      f'<text{attrs} font-weight="700" '
+                      'font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif">'
+                  )
+
+              svg = re.sub(r'<text\b([^>]*)>', repl_text, svg)
 
               if "</defs>" not in svg:
                   raise RuntimeError(f"Missing </defs> in {path}")
