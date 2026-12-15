@@ -82,6 +82,8 @@ jobs:
                   count=1,
               )
 
+              svg = re.sub(r"#161b22", "#2a313c", svg, flags=re.IGNORECASE)
+
               def repl_text(m):
                   attrs = m.group(1)
                   attrs = re.sub(r'font-size="[^"]+"', 'font-size="14"', attrs)
