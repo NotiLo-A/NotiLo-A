@@ -82,7 +82,7 @@ jobs:
                   count=1,
               )
 
-              svg = re.sub(r"#161b22", "#533749", svg, flags=re.IGNORECASE)
+              svg = re.sub(r"#161b22", "#363949", svg, flags=re.IGNORECASE)
 
               def repl_text(m):
                   attrs = m.group(1)
