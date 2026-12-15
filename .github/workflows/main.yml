@@ -52,34 +52,45 @@ jobs:
                   count=1,
               )
 
-              def repl_bg(m):
-                  fill = m.group(1)
-                  is_dark = "-dark.svg" in path or fill.lower() in ("#0d1117", "#000000", "#161b22")
-                  if fill.lower() == "#0d1117":
-                      fill = "#282a36"
-                  if is_dark:
-                      return (
-                          f'<rect x="0" y="0" width="{new_w}" height="{new_h}" '
-                          f'rx="{radius}" ry="{radius}" fill="{fill}"/>'
-                      )
-                  return (
+              bg_match = re.search(
+                  r'<rect width="100%" height="100%" fill="([^"]+)"\s*/>',
+                  svg,
+              )
+              if not bg_match:
+                  raise RuntimeError(f"Missing background rect in {path}")
+
+              bg_fill = bg_match.group(1)
+              is_dark = "-dark.svg" in path or bg_fill.lower() in ("#0d1117", "#000000", "#161b22")
+              if bg_fill.lower() == "#0d1117":
+                  bg_fill = "#282a36"
+
+              if is_dark:
+                  bg_rect = (
+                      f'<rect x="0" y="0" width="{new_w}" height="{new_h}" '
+                      f'rx="{radius}" ry="{radius}" fill="{bg_fill}"/>'
+                  )
+              else:
+                  bg_rect = (
                       f'<rect x="0.5" y="0.5" width="{new_w - 1}" height="{new_h - 1}" '
-                      f'rx="{radius}" ry="{radius}" fill="{fill}" stroke="#d0d7de" stroke-width="1"/>'
+                      f'rx="{radius}" ry="{radius}" fill="{bg_fill}" stroke="#d0d7de" stroke-width="1"/>'
                   )
 
-              svg, n_bg = re.subn(
-                  r'<rect width="100%" height="100%" fill="([^"]+)"\s*/>',
-                  repl_bg,
+              svg = re.sub(
+                  r'<rect width="100%" height="100%" fill="[^"]+"\s*/>',
+                  bg_rect,
                   svg,
                   count=1,
               )
-              if n_bg != 1:
-                  raise RuntimeError(f"Unexpected background rect count ({n_bg}) in {path}")
 
               def repl_text(m):
                   attrs = m.group(1)
                   attrs = re.sub(r'font-size="[^"]+"', 'font-size="14"', attrs)
                   attrs = re.sub(r'y="10"', 'y="8"', attrs)
+                  if is_dark:
+                      if re.search(r'fill="[^"]+"', attrs):
+                          attrs = re.sub(r'fill="[^"]+"', 'fill="#ffffff"', attrs)
+                      else:
+                          attrs += ' fill="#ffffff"'
                   return (
                       f'<text{attrs} font-weight="700" '
                       'font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif">'
