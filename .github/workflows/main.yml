@@ -22,6 +22,66 @@ jobs:
         with:
           github_user_name: ${{ github.repository_owner }}
 
+      - name: add padding, viewBox, and rounded corners to SVGs
+        run: |
+          python3 - <<'EOF'
+          import glob, re, xml.etree.ElementTree as ET
+
+          pad_x, pad_top, pad_bottom, radius = 16, 14, 16, 12
+
+          for path in sorted(glob.glob("dist/*.svg")):
+              with open(path, "r", encoding="utf-8") as f:
+                  svg = f.read()
+
+              cells = re.findall(
+                  r'<rect id="c-\d+-\d+" x="(\d+)" y="(\d+)" width="(\d+)" height="(\d+)"',
+                  svg,
+              )
+              if not cells:
+                  continue
+
+              max_x = max(int(x) + int(w) for x, y, w, h in cells)
+              max_y = max(int(y) + int(h) for x, y, w, h in cells)
+              new_w = max_x + 2 * pad_x
+              new_h = max_y + pad_top + pad_bottom
+
+              svg = re.sub(
+                  r"<svg\b[^>]*>",
+                  f'<svg width="{new_w}" height="{new_h}" viewBox="0 0 {new_w} {new_h}" xmlns="http://www.w3.org/2000/svg">',
+                  svg,
+                  count=1,
+              )
+
+              def repl_bg(m):
+                  fill = m.group(1)
+                  is_dark = "-dark.svg" in path or fill.lower() in ("#0d1117", "#000000", "#161b22")
+                  stroke = "#30363d" if is_dark else "#d0d7de"
+                  return (
+                      f'<rect x="0.5" y="0.5" width="{new_w - 1}" height="{new_h - 1}" '
+                      f'rx="{radius}" ry="{radius}" fill="{fill}" stroke="{stroke}" stroke-width="1"/>'
+                  )
+
+              svg, n_bg = re.subn(
+                  r'<rect width="100%" height="100%" fill="([^"]+)"\s*/>',
+                  repl_bg,
+                  svg,
+                  count=1,
+              )
+              if n_bg != 1:
+                  raise RuntimeError(f"Unexpected background rect count ({n_bg}) in {path}")
+
+              if "</defs>" not in svg:
+                  raise RuntimeError(f"Missing </defs> in {path}")
+
+              svg = svg.replace("</defs>", f'</defs><g transform="translate({pad_x}, {pad_top})">', 1)
+              svg = re.sub(r"</svg>\s*$", "</g></svg>", svg)
+
+              ET.fromstring(svg)
+              with open(path, "w", encoding="utf-8") as f:
+                  f.write(svg)
+              print(f"Processed {path}: {new_w}x{new_h}")
+          EOF
+
       - name: push pacman-contribution-graph.svg to the output branch
         uses: crazy-max/ghaction-github-pages@v3.1.0
         with:
