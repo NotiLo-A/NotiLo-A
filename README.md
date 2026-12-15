@@ -15,13 +15,11 @@
     src="https://github-stats-extended.vercel.app/api/top-langs/?username=NotiLo-A&theme=dracula&show_icons=true&hide_border=true&layout=compact&langs_count=8" 
     height="192px"/></a>
 
-</p>
-
-<p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/NotiLo-A/NotiLo-A/output/pacman-contribution-graph-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/NotiLo-A/NotiLo-A/output/pacman-contribution-graph.svg">
     <img alt="pacman contribution graph" src="https://raw.githubusercontent.com/NotiLo-A/NotiLo-A/output/pacman-contribution-graph.svg" width="764">
   </picture>
 </p>
+
 
